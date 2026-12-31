@@ -84,17 +84,16 @@ impl MisagentClient {
 
         match res.remove("Status") {
             Some(plist::Value::Integer(status)) => {
-                if let Some(status) = status.as_unsigned() {
-                    if status == 0 {
-                        Ok(())
-                    } else {
-                        Err(IdeviceError::MisagentFailure)
-                    }
+                if status.as_unsigned() == Some(0) {
+                    Ok(())
                 } else {
-                    warn!("Misagent return status wasn't unsigned");
-                    Err(IdeviceError::UnexpectedResponse(
-                        "install Status is not an unsigned integer".into(),
-                    ))
+                    let raw = status
+                        .as_signed()
+                        .map(|value| value.to_string())
+                        .or_else(|| status.as_unsigned().map(|value| value.to_string()))
+                        .unwrap_or_else(|| format!("{status:?}"));
+                    warn!("Misagent install returned Status {raw}");
+                    Err(IdeviceError::MisagentFailure(raw))
                 }
             }
             _ => {
@@ -137,17 +136,16 @@ impl MisagentClient {
 
         match res.remove("Status") {
             Some(plist::Value::Integer(status)) => {
-                if let Some(status) = status.as_unsigned() {
-                    if status == 0 {
-                        Ok(())
-                    } else {
-                        Err(IdeviceError::MisagentFailure)
-                    }
+                if status.as_unsigned() == Some(0) {
+                    Ok(())
                 } else {
-                    warn!("Misagent return status wasn't unsigned");
-                    Err(IdeviceError::UnexpectedResponse(
-                        "remove Status is not an unsigned integer".into(),
-                    ))
+                    let raw = status
+                        .as_signed()
+                        .map(|value| value.to_string())
+                        .or_else(|| status.as_unsigned().map(|value| value.to_string()))
+                        .unwrap_or_else(|| format!("{status:?}"));
+                    warn!("Misagent remove returned Status {raw}");
+                    Err(IdeviceError::MisagentFailure(raw))
                 }
             }
             _ => {

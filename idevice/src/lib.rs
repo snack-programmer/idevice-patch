@@ -887,8 +887,8 @@ pub enum IdeviceError {
 
     // Feature-gated service errors (single-variant, not worth a sub-enum)
     #[cfg(feature = "misagent")]
-    #[error("misagent operation failed")]
-    MisagentFailure,
+    #[error("misagent operation failed with Status {0}")]
+    MisagentFailure(String),
     #[cfg(feature = "crashreportcopymobile")]
     #[error("crash report mover sent the wrong response")]
     CrashReportMoverBadResponse(Vec<u8>),
@@ -1058,7 +1058,7 @@ impl IdeviceError {
 
             // 200+: Feature-gated single-variant service errors
             #[cfg(feature = "misagent")]
-            IdeviceError::MisagentFailure => 200,
+            IdeviceError::MisagentFailure(_) => 200,
             #[cfg(feature = "crashreportcopymobile")]
             IdeviceError::CrashReportMoverBadResponse(_) => 201,
             #[cfg(feature = "notification_proxy")]
